@@ -13,7 +13,7 @@ concurrency:
 jobs:
   preflight:
     name: Preflight
-    runs-on: ubuntu-latest
+    runs-on: "${{ contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.actor) && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.triggering_actor) && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.event.pull_request.user.login))) && format('local-{0}-{1}-{2}', 'ubuntu-latest', github.run_id, github.run_attempt) || 'ubuntu-latest' }}"
     outputs:
       version: ${{ steps.version.outputs.version }}
 
@@ -59,7 +59,7 @@ jobs:
             runner: ubuntu-latest
           - platform: linux/arm64
             runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
+    runs-on: "${{ contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.actor) && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.triggering_actor) && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.event.pull_request.user.login))) && contains(fromJSON('[\"ubuntu-latest\",\"ubuntu-22.04\",\"ubuntu-24.04\",\"ubuntu-26.04\",\"windows-latest\",\"windows-2022\",\"windows-2025\"]'), matrix.runner) && format('local-{0}-{1}-{2}', matrix.runner, github.run_id, github.run_attempt) || matrix.runner }}"
 
     steps:
       - name: Checkout
@@ -101,7 +101,7 @@ jobs:
   merge-docker:
     name: Push Docker manifests
     needs: [preflight, build-docker]
-    runs-on: ubuntu-latest
+    runs-on: "${{ contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.actor) && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.triggering_actor) && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.event.pull_request.user.login))) && format('local-{0}-{1}-{2}', 'ubuntu-latest', github.run_id, github.run_attempt) || 'ubuntu-latest' }}"
     permissions:
       contents: read
       id-token: write
@@ -156,7 +156,7 @@ jobs:
   publish-npm:
     name: Publish npm (beta)
     needs: [preflight, merge-docker]
-    runs-on: ubuntu-latest
+    runs-on: "${{ contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.actor) && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.triggering_actor) && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON(vars.LOCAL_RUNNER_ACTORS || '[]'), github.event.pull_request.user.login))) && format('local-{0}-{1}-{2}', 'ubuntu-latest', github.run_id, github.run_attempt) || 'ubuntu-latest' }}"
     permissions:
       contents: read
       id-token: write
